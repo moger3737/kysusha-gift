@@ -103,6 +103,22 @@ h1 em, h2 em { color: var(--pink); font-weight: 500; }
 /* правки для телефона */
 .again-button { min-height: 44px; padding: 12px 18px; font-size: 13px; }
 @media (max-width: 420px) { .tiny-label, .eyebrow, .section-index, .intro-bottom, .letter-top, .topbar-note, .scroll-hint { letter-spacing: .09em; } }
+
+.hug { margin: 44px auto 0; }
+.hug-btn { width: 150px; height: 150px; border-radius: 50%; border: 0; cursor: pointer; font-size: 58px; color: #fff; background: conic-gradient(var(--pink-bright) calc(var(--p,0) * 1%), #4a2a40 0); box-shadow: 0 0 45px rgba(215,123,155,.3); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.hug-btn span { display: grid; place-items: center; width: 132px; height: 132px; margin: auto; border-radius: 50%; background: #351e30; transform: scale(calc(1 + var(--p,0) * .001)); }
+.ending .hug-text { text-transform: none; letter-spacing: 0; font: italic 20px/1.5 var(--serif); color: #ffe4ed; margin: 20px auto 0; max-width: 330px; }
+.fx { position: fixed; z-index: 9; pointer-events: none; animation: fx 1.6s ease-out forwards; }
+@keyframes fx { from { opacity: 1; transform: translate(-50%,-50%) scale(.4) rotate(var(--r)); } to { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1.3) rotate(var(--r)); } }
+
+.pet { text-align: center; margin: 40px auto 0; max-width: 340px; }
+.pet svg { width: 230px; max-width: 100%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: visible; }
+.pet .shut, .pet .paw-hit, .pet.purr .open { display: none; }
+.pet.purr .shut, .pet.hit .paw-hit { display: inline; }
+.pet.purr svg { animation: purr .18s linear infinite; }
+@keyframes purr { 50% { transform: translateX(2px); } }
+.pet p { color: #e6a9c1; font: italic 19px/1.5 var(--serif); min-height: 58px; margin: 12px 0 0; }
+.pet svg:focus:not(:focus-visible) { outline: none; }
 </style>
 </head>
 <body>
@@ -179,6 +195,19 @@ h1 em, h2 em { color: var(--pink); font-weight: 500; }
             <p class="soft-note">И каждый раз это по-своему мило. ♡</p>
           </div>
         </div>
+      <div class="pet" id="pet">
+          <svg id="petCat" viewBox="0 0 200 180" role="button" tabindex="0" aria-label="Погладить котика">
+            <path d="M42 80 38 18 82 46Q100 41 118 46L162 18 158 80Q174 102 164 130Q148 170 100 170T36 130Q26 102 42 80Z" fill="#f0aec3"/>
+            <path d="M48 36 52 62 70 49ZM152 36 148 62 130 49Z" fill="#ffd7e4"/>
+            <g class="open" fill="#3b2030"><ellipse cx="72" cy="100" rx="7" ry="10"/><ellipse cx="128" cy="100" rx="7" ry="10"/></g>
+            <g class="shut" fill="none" stroke="#3b2030" stroke-width="4" stroke-linecap="round"><path d="M62 103q10-12 20 0M118 103q10-12 20 0"/></g>
+            <g fill="#d66d91" opacity=".45"><circle cx="56" cy="122" r="11"/><circle cx="144" cy="122" r="11"/></g>
+            <path d="M94 116h12l-6 7Z" fill="#8d3c61"/>
+            <path d="M86 127q7 9 14-2q7 11 14 2M20 108l30 7M20 130l30-4M180 108l-30 7M180 130l-30-4" fill="none" stroke="#8d3c61" stroke-width="3" stroke-linecap="round"/>
+            <g class="paw-hit"><ellipse cx="152" cy="152" rx="23" ry="19" fill="#ffd7e4" stroke="#8d3c61" stroke-width="3"/><path d="M143 136v10M153 134v11M163 137v9" stroke="#8d3c61" stroke-width="3" stroke-linecap="round"/></g>
+          </svg>
+          <p id="petText" role="status">Это мини-Котак, весь в тебя. Погладь пальчиком.</p>
+        </div>
       </section>
 
       <section class="story-section joke-section" aria-labelledby="joke-title">
@@ -217,6 +246,10 @@ h1 em, h2 em { color: var(--pink); font-weight: 500; }
           <p>И это ещё не всё...</p>
           <h2>Просто будь<br><em>счастлива, Ксюша.</em></h2>
           <span class="ending-sign">с теплом ♡</span>
+          <div class="hug">
+            <button class="hug-btn" id="hugButton" type="button" aria-label="Удерживай, чтобы обнять"><span>🤍</span></button>
+            <p class="hug-text" id="hugText" role="status">Стесняешься обнимать? Тогда зажми сердечко и не отпускай.</p>
+          </div>
           <button class="again-button" id="backToTop" type="button">Посмотреть ещё раз ↑</button>
         </footer>
       </section>
@@ -277,6 +310,87 @@ document.querySelector('.wordmark')?.addEventListener('click', (event) => {
   event.preventDefault();
   backToTopButton.click();
 });
+
+{
+  const hug = document.querySelector('#hugButton');
+  const text = document.querySelector('#hugText');
+  const start = text.textContent;
+  let timer = null, p = 0, done = false;
+  const fx = (x, y, char, dx = 0, dy = -20) => {
+    const el = document.createElement('span');
+    el.className = 'fx';
+    el.textContent = char;
+    el.style.cssText = `left:${x}px;top:${y}px;font-size:${18 + Math.random() * 18}px;--x:${dx}px;--y:${dy}px;--r:${Math.random() * 60 - 30}deg`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1600);
+  };
+  const paint = () => { hug.style.setProperty('--p', p); };
+  const stop = () => {
+    clearInterval(timer); timer = null;
+    if (done) return;
+    if (p > 0) text.textContent = 'Эй, рано отпустила! Ещё разочек 🥺';
+    p = 0; paint();
+  };
+  const go = () => {
+    if (timer || done) return;
+    text.textContent = 'Обнимаю… держи…';
+    timer = setInterval(() => {
+      p += 2; paint();
+      if (navigator.vibrate && p % 20 === 0) navigator.vibrate(30);
+      if (p < 100) return;
+      done = true; stop();
+      hug.firstElementChild.textContent = '🥰';
+      text.textContent = 'Обнимашка получена! Теперь можно и лапками побить 🐾';
+      const r = hug.getBoundingClientRect();
+      for (let i = 0; i < 44; i += 1) {
+        fx(r.left + r.width / 2, r.top + r.height / 2, ['💗', '🐾', '💕', '✨'][i % 4], Math.random() * 360 - 180, Math.random() * 440 - 300);
+      }
+    }, 50);
+  };
+  hug.addEventListener('pointerdown', go);
+  ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach((e) => hug.addEventListener(e, stop));
+  hug.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); go(); } });
+  hug.addEventListener('keyup', stop);
+  hug.addEventListener('contextmenu', (e) => e.preventDefault());
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('button, a')) fx(e.clientX, e.clientY, '🐾');
+  });
+  backToTopButton.addEventListener('click', () => {
+    done = false; p = 0; paint();
+    hug.firstElementChild.textContent = '🤍';
+    text.textContent = start;
+  });
+}
+
+{
+  const pet = document.querySelector('#pet');
+  const cat = document.querySelector('#petCat');
+  const text = document.querySelector('#petText');
+  const lines = ['Мрр…', 'Мррр, ещё!', 'Мур-мур. Не останавливайся ♡', 'Всё, я растаяла.'];
+  let strokes = 0, last = null, path = 0, sleep, hit;
+  const stroke = () => {
+    clearTimeout(sleep);
+    strokes += 1;
+    pet.classList.add('purr');
+    if (strokes % 6 === 0) {
+      pet.classList.add('hit');
+      text.textContent = 'Хватит смущать! *бьёт лапкой* 🐾';
+      clearTimeout(hit);
+      hit = setTimeout(() => pet.classList.remove('hit'), 900);
+    } else {
+      text.textContent = lines[(strokes - 1) % lines.length];
+    }
+    sleep = setTimeout(() => pet.classList.remove('purr'), 1400);
+  };
+  cat.addEventListener('pointermove', (e) => {
+    if (last) path += Math.hypot(e.clientX - last[0], e.clientY - last[1]);
+    last = [e.clientX, e.clientY];
+    if (path > 120) { path = 0; stroke(); }
+  });
+  ['pointerleave', 'pointerup', 'pointercancel'].forEach((ev) => cat.addEventListener(ev, () => { last = null; }));
+  cat.addEventListener('click', (e) => { e.stopPropagation(); stroke(); });
+  cat.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stroke(); } });
+}
 </script>
 </body>
 </html>
